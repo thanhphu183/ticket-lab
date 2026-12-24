@@ -1,0 +1,135 @@
+name: ticket-lab
+
+# Our own containers need no special kernel rights.
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-api: &api
+  <<: *hardened
+  networks: [data]
+  image: ticket-lab-api:local
+  restart: unless-stopped
+  environment: &api-env
+    APP_NAME: Vé Sự Kiện
+    APP_LOCALE: vi
+    APP_ENV: ${APP_ENV:-local}
+    APP_DEBUG: ${APP_DEBUG:-false}
+    APP_KEY: ${APP_KEY:?run "make setup" first}
+    APP_URL: ${APP_URL:-http://localhost:8000}
+    CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_DATABASE: tickets
+    DB_USERNAME: tickets
+    DB_PASSWORD: ${DB_PASSWORD:?run "make setup" first}
+    REDIS_CLIENT: predis
+    REDIS_HOST: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    QUEUE_CONNECTION: redis
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+    MAIL_FROM_ADDRESS: ve@example.test
+    ORDER_HOLD_MINUTES: ${ORDER_HOLD_MINUTES:-10}
+    ORDER_RATE_LIMIT: ${ORDER_RATE_LIMIT:-30}
+    VNPAY_SIMULATOR: ${VNPAY_SIMULATOR:-true}
+    VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-SIMULATOR}
+    VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:?run "make setup" first}
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  client:
+    <<: *hardened
+    build: ./client
+    networks: [web]
+    image: ticket-lab-client:local
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      API_UPSTREAM: api:8000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+
+  api:
+    <<: *api
+    networks: [web, data]
+    build:
+      context: ./api
+      secrets: [extra_ca]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      start_period: 20s
+
+  worker:
+    <<: *api
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600"]
+    healthcheck: { disable: true }
+    stop_grace_period: 90s
+
+  scheduler:
+    <<: *api
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck: { disable: true }
+
+  # Runs once per "up", before anything that needs the tables.
+  migrate:
+    <<: *api
+    command: ["php", "artisan", "migrate", "--force"]
+    restart: "no"
+    healthcheck: { disable: true }
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    networks: [data]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tickets
+      POSTGRES_USER: tickets
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tickets -d tickets"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    networks: [data]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  # Catches every outgoing email instead of sending it.
+  mailpit:
+    image: axllent/mailpit:latest
+    networks: [data]
+    restart: unless-stopped
+    ports: ["127.0.0.1:8025:8025"]
+
+# The client can reach the API, but never the database or Redis.
+networks:
+  web:
+  data:
+
+# Extra CA for networks that inspect HTTPS. "make setup" creates an empty file.
+secrets:
+  extra_ca:
+    file: ./.certs/extra-ca.pem
+
+volumes:
+  postgres-data:
+  redis-data:

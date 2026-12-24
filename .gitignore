@@ -1,0 +1,5 @@
+.env
+.certs/
+.DS_Store
+.idea
+.vscode
