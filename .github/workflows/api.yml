@@ -24,6 +24,12 @@ jobs:
         working-directory: api
         run: composer install --no-interaction --prefer-dist
 
+      - name: Prepare environment
+        working-directory: api
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
       - name: Run tests
         working-directory: api
         run: php artisan test
