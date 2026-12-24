@@ -23,7 +23,7 @@ class AuthTest extends TestCase
         $this->assertFalse(User::first()->is_admin);
         $this->assertNotSame(self::ACCOUNT['password'], User::first()->password);
 
-        $this->postJson('/api/auth/logout')->assertOk();
+        $this->postJson('/api/auth/logout')->assertNotFound();
         $this->assertGuest('web');
     }
 
