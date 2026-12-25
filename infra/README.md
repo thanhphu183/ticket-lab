@@ -1,6 +1,14 @@
 # infra
 
-Từ bước 2 sẽ có CI/CD, cấu hình server và K8s. Hiện hạ tầng gồm `../compose.yaml`, `../api/Dockerfile` và `../client/Dockerfile`.
+Hiện hạ tầng gồm `../compose.yaml`, `../api/Dockerfile`, `../client/Dockerfile` và CI ở `../.github/workflows/`.
+
+## CI
+
+| Workflow | Chạy khi | Làm gì |
+|---|---|---|
+| `api.yml` | Mọi PR, và push vào `main` | Test và kiểm tra format (Pint) cho `api/` |
+
+Ruleset `protect-main` trên GitHub yêu cầu check `test` xanh mới merge được vào `main`. `test` là tên job trong `api.yml`: đổi tên job thì sửa cả ruleset, nếu không PR sẽ chờ mãi.
 
 ## Bài tập bước 1
 

@@ -13,7 +13,7 @@ Xong khi: `make up` chạy được, và bạn trả lời được các câu h�
 
 ## 2. CI (GitHub Actions)
 
-- [ ] Đẩy code lên GitHub
+- [x] Đẩy code lên GitHub: https://github.com/thanhphu183/ticket-lab
 - [ ] Mỗi lần push: test, kiểm tra format, build client
 - [ ] Build image `linux/amd64`, đẩy lên GHCR, tag theo commit SHA
 - [ ] Quét lỗ hổng image và thư viện
