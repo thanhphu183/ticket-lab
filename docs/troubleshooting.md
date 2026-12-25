@@ -26,3 +26,12 @@ Chưa có file `.env`. Chạy `make setup`.
 
 ## `failed to connect to the docker API`
 Docker Desktop chưa bật.
+
+## CI báo `Test directory ".../tests/Unit" not found`
+Git không quản lý thư mục rỗng nên CI không có thư mục này. Giữ nó bằng file `.gitkeep`.
+
+## CI báo `MissingAppKeyException`
+`.env` không nằm trong Git (đúng như vậy). CI tự tạo `.env` tạm từ `.env.example` rồi chạy `php artisan key:generate`.
+
+## Push bị từ chối: `without workflow scope`
+Token của `gh` thiếu quyền sửa workflow. Chạy `gh auth refresh -h github.com -s workflow`.

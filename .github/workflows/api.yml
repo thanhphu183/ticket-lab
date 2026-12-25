@@ -24,6 +24,10 @@ jobs:
         working-directory: api
         run: composer install --no-interaction --prefer-dist
 
+      - name: Check code style
+        working-directory: api
+        run: vendor/bin/pint --test
+
       - name: Prepare environment
         working-directory: api
         run: |
