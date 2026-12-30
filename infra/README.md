@@ -7,8 +7,9 @@ Hiện hạ tầng gồm `../compose.yaml`, `../api/Dockerfile`, `../client/Dock
 | Workflow | Chạy khi | Làm gì |
 |---|---|---|
 | `api.yml` | Mọi PR, và push vào `main` | Test và kiểm tra format (Pint) cho `api/` |
+| `client.yml` | Mọi PR, và push vào `main` | Build `client/` |
 
-Ruleset `protect-main` trên GitHub yêu cầu check `test` xanh mới merge được vào `main`. `test` là tên job trong `api.yml`: đổi tên job thì sửa cả ruleset, nếu không PR sẽ chờ mãi.
+Ruleset `protect-main` trên GitHub yêu cầu check `test` và `build` xanh mới merge được vào `main`. Đó là tên job trong `api.yml` và `client.yml`: đổi tên job thì sửa cả ruleset, nếu không PR sẽ chờ mãi.
 
 ## Bài tập bước 1
 

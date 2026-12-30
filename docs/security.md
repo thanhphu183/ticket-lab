@@ -34,7 +34,7 @@
 - [ ] `composer audit`, `npm audit`, quét image, quét bí mật lỡ commit
 - [ ] Ghim phiên bản image và GitHub Actions theo digest hoặc SHA
 - [x] Token của GitHub Actions chỉ có quyền tối thiểu (`contents: read` trong `api.yml`)
-- [x] Ruleset `protect-main`: vào `main` phải qua PR và check `test` phải xanh
+- [x] Ruleset `protect-main`: vào `main` phải qua PR và check `test`, `build` phải xanh
 
 ## Khi lên K8s (bước 4, 5)
 
